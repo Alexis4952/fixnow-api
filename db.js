@@ -1,19 +1,15 @@
-const mysql = require('mysql2');
+const mysql = require('mysql2/promise');
+require('dotenv').config();
 
-const connection = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "", // Άφησέ το κενό γιατί το root δεν έχει κωδικό
-    database: "fixnow_db",
-    port: 3306 // Βεβαιώσου ότι είναι στη σωστή θύρα
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASS || '',
+  database: process.env.DB_NAME || 'fixnow_db',
+  port: Number(process.env.DB_PORT || 3306),
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
 });
 
-connection.connect((err) => {
-    if (err) {
-        console.error("Database connection failed: " + err.stack);
-        return;
-    }
-    console.log("Connected to MySQL database.");
-});
-
-module.exports = connection;
+module.exports = pool;
